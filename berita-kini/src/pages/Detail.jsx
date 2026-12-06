@@ -8,6 +8,7 @@ import Meta from "../components/Meta.jsx";
 import PopularItem from "../components/PopularItem.jsx";
 import SectionTitle from "../components/SectionTitle.jsx";
 import { EmptyState, ErrorState, Skeleton } from "../components/StateBox.jsx";
+import Comments from "../components/Comments.jsx";
 
 export default function Detail() {
   const [params] = useSearchParams();
@@ -102,7 +103,7 @@ export default function Detail() {
             <FiExternalLink aria-hidden="true" />
           </a>
 
-          {/* HARI 3: komponen Komentar dipasang di sini */}
+          <Comments key={news.link} articleId={news.link} />
 
           <section className="mt-14">
             <SectionTitle
