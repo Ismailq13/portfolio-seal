@@ -6,16 +6,48 @@ import Pagination from "../components/Pagination.jsx";
 import PromoBanner from "../components/PromoBanner.jsx";
 import SearchBox from "../components/SearchBox.jsx";
 import SectionTitle from "../components/SectionTitle.jsx";
-import { EmptyState } from "../components/StateBox.jsx";
+import { EmptyState, ErrorState, Skeleton } from "../components/StateBox.jsx";
 import { sourceLabel } from "../data/categories.js";
-import { DUMMY } from "../data/dummy.js";
+import useNews from "../hooks/useNews.jsx";
+import { mergeByDate } from "../utils/format.js";
 
 const PER_PAGE = 8;
 
 export default function Home() {
-  const items = DUMMY; // HARI 2: baris ini diganti data dari API
+  const cnn = useNews("cnn", "terbaru");
+  const antara = useNews("antara", "terbaru");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+
+  const loading = cnn.loading || antara.loading;
+  const allFailed = cnn.error && antara.error;
+  const items = mergeByDate(cnn.items, antara.items);
+
+  if (loading) {
+    return (
+      <section className="container-page py-10">
+        <Skeleton />
+      </section>
+    );
+  }
+  if (allFailed) {
+    const retry = () => {
+      cnn.reload();
+      antara.reload();
+    };
+    return (
+      <section className="container-page py-16">
+        <ErrorState onRetry={retry} />
+      </section>
+    );
+  }
+  if (items.length === 0) {
+    return (
+      <section className="container-page py-16">
+        <EmptyState text="Belum ada berita untuk ditampilkan." />
+      </section>
+    );
+  }
 
   const headline = items.slice(0, 5);
   const popular = items.slice(5, 8);
